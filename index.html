@@ -149,6 +149,35 @@
     margin-bottom:32px;
   }
   .hero-cta{ display:flex; gap:12px; flex-wrap:wrap; }
+
+  .stream-status{
+    display:inline-flex; align-items:center; gap:10px;
+    margin-top:20px;
+    padding:10px 16px;
+    border-radius:10px;
+    background:var(--card);
+    border:1px solid var(--line);
+    font-size:13px;
+  }
+  .stream-dot{
+    width:8px; height:8px; border-radius:50%;
+    background:var(--text-faint);
+    flex-shrink:0;
+  }
+  .stream-status .label{
+    color:var(--text-dim);
+    font-weight:600;
+  }
+  .stream-status a{
+    color:var(--accent-light);
+    font-weight:700;
+    display:inline-flex; align-items:center; gap:4px;
+    transition:color .2s ease;
+    border-left:1px solid var(--line);
+    padding-left:10px;
+    margin-left:2px;
+  }
+  .stream-status a:hover{ color:#fff; }
   .btn{
     padding:13px 24px;
     border-radius:9px;
@@ -239,6 +268,7 @@
   }
   .status-chip.live{ color:var(--live); background:rgba(46,213,115,0.12); }
   .status-chip.standby{ color:var(--standby); background:rgba(255,184,77,0.12); }
+  .status-chip.ready{ color:var(--accent-light); background:rgba(169,112,255,0.14); }
 
   /* ---------- SECTION shared ---------- */
   section{ padding:100px 0; position:relative; }
@@ -473,12 +503,15 @@
   .footer-inner{
     display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
   }
-  .footer-brand{ display:flex; align-items:center; gap:10px; color:var(--text-faint); font-size:13px; }
+  .footer-brand{ display:flex; align-items:flex-start; gap:10px; color:var(--text-faint); font-size:13px; line-height:1.6; }
   .footer-glow{
+    margin-top:5px;
     width:8px; height:8px; border-radius:50%;
     background:var(--accent-light);
     box-shadow:0 0 10px var(--accent-light);
+    flex-shrink:0;
   }
+  .footer-stamp{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-faint); opacity:0.75; }
   .footer-links{ display:flex; gap:20px; font-size:13px; color:var(--text-faint); }
   .footer-links a:hover{ color:var(--accent-light); }
 
@@ -495,6 +528,25 @@
     .hero-grid{ grid-template-columns:1fr; }
     .agent-row, .project-grid, #ueber .about-grid{ grid-template-columns:repeat(2,1fr); }
     .branch-line{ display:none; }
+    .connector{ height:52px; }
+    .agent-row{ position:relative; padding-top:22px; }
+    .agent-row::before{
+      content:"";
+      position:absolute;
+      top:0; left:50%;
+      width:2px; height:22px;
+      background:var(--line);
+      transform:translateX(-50%);
+    }
+    .agent-card{ position:relative; }
+    .agent-card::after{
+      content:"";
+      position:absolute;
+      top:-22px; left:50%;
+      width:2px; height:22px;
+      background:var(--line);
+      transform:translateX(-50%);
+    }
   }
   @media (max-width: 680px){
     nav.links{
@@ -546,6 +598,11 @@
           <a class="btn btn-primary" href="#stammbaum">Stammbaum ansehen</a>
           <a class="btn btn-ghost" href="#projekte">Projekte durchsuchen</a>
         </div>
+        <div class="stream-status">
+          <span class="stream-dot"></span>
+          <span class="label">Vorübergehend offline</span>
+          <a href="https://www.twitch.tv/deremkay" target="_blank" rel="noopener noreferrer">Auf Twitch folgen →</a>
+        </div>
         <div class="stat-strip">
           <div class="stat"><div class="num">5</div><div class="lbl">Agenten</div></div>
           <div class="stat"><div class="num">4</div><div class="lbl">Projekte</div></div>
@@ -572,7 +629,7 @@
         </div>
         <div class="signal-row">
           <div class="who"><div class="avatar-dot">P</div>Peter</div>
-          <span class="status-chip standby">Standby</span>
+          <span class="status-chip ready">Bereit</span>
         </div>
         <div class="signal-row">
           <div class="who"><div class="avatar-dot">G</div>Günni</div>
@@ -663,17 +720,16 @@
                 <h4>Peter</h4>
                 <div class="agent-role">Executive Agent — Bildgenerierung</div>
               </div>
-              <span class="status-chip standby">Standby</span>
+              <span class="status-chip ready">Bereit</span>
             </div>
             <div class="agent-task">Übersetzt visuelle Beschreibungen, erkennt Generate-/Edit-Absichten und erstellt strukturierte Prompts für FLUX, Midjourney oder DALL-E.</div>
             <div class="expand-toggle"><span class="chevron"></span>Details</div>
             <div class="card-detail">
               <div class="card-detail-inner">
                 <ul>
-                  <li>Systemprompt vollständig definiert und einsatzbereit.</li>
+                  <li>Systemprompt vollständig definiert und einsatzbereit — wartet auf die API-Anbindung.</li>
                   <li>Wählt automatisch das passende Seitenverhältnis (16:9, 9:16, 1:1, 4:5).</li>
                   <li>Gibt ausschließlich strukturiertes JSON aus.</li>
-                  <li>Wartet noch auf Anbindung an FLUX / Midjourney / DALL-E per API.</li>
                 </ul>
               </div>
             </div>
@@ -864,7 +920,7 @@
   <div class="wrap footer-inner">
     <div class="footer-brand">
       <span class="footer-glow"></span>
-      Claude Project Network — Powered by ein bisschen Twitch-Purple und viel Koordination.
+      <span>Claude Project Network — Powered by ein bisschen Twitch-Purple und viel Koordination.<br><span class="footer-stamp">Stand: 17. August 2026</span></span>
     </div>
     <div class="footer-links">
       <a href="#stammbaum">Stammbaum</a>
@@ -927,3 +983,4 @@
 
 </body>
 </html>
+
