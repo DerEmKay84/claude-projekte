@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Project Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E0E10;
+    --bg-alt:#151517;
+    --accent:#9146FF;
+    --accent-light:#A970FF;
+    --card:#1F1F23;
+    --card-hover:#252529;
+    --text:#EFEFF1;
+    --text-dim:#ADADB8;
+    --text-faint:#6f6f78;
+    --line:#2E2E35;
+    --live:#2ED573;
+    --standby:#FFB84D;
+    --radius:14px;
+    --maxw:1180px;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    line-height:1.5;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -5%, rgba(145,70,255,0.16), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 105% 15%, rgba(169,112,255,0.10), transparent 55%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  ::selection{ background:var(--accent); color:#fff; }
+
+  a{color:inherit; text-decoration:none;}
+
+  .wrap{ max-width:var(--maxw); margin:0 auto; padding:0 28px; position:relative; z-index:1; }
+
+  h1,h2,h3{ letter-spacing:-0.02em; font-weight:800; }
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--accent-light);
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-weight:600;
+  }
+
+  .eyebrow .dot{
+    width:6px; height:6px; border-radius:50%;
+    background:var(--accent-light);
+    box-shadow:0 0 8px var(--accent-light);
+  }
+
+  /* ---------- NAV ---------- */
+  header.nav{
+    position:fixed;
+    top:0; left:0; right:0;
+    z-index:100;
+    backdrop-filter:blur(14px) saturate(140%);
+    background:rgba(14,14,16,0.72);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:var(--maxw);
+    margin:0 auto;
+    padding:16px 28px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-weight:800; font-size:17px; letter-spacing:-0.01em;
+  }
+  .brand-mark{
+    width:30px; height:30px; border-radius:9px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-light));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700; font-size:15px; color:#fff;
+    box-shadow:0 0 20px rgba(145,70,255,0.5);
+    flex-shrink:0;
+  }
+  nav.links{ display:flex; gap:6px; align-items:center; }
+  nav.links a{
+    padding:9px 16px;
+    border-radius:8px;
+    font-size:14px; font-weight:600;
+    color:var(--text-dim);
+    transition:all .2s ease;
+  }
+  nav.links a:hover, nav.links a.active{
+    color:var(--text);
+    background:rgba(145,70,255,0.14);
+  }
+  .burger{ display:none; flex-direction:column; gap:4px; cursor:pointer; padding:8px; background:none; border:none; }
+  .burger span{ width:22px; height:2px; background:var(--text); border-radius:2px; }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:168px 0 96px;
+    position:relative;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.15fr 0.85fr;
+    gap:56px;
+    align-items:center;
+  }
+  .hero h1{
+    font-size:clamp(38px, 5.4vw, 64px);
+    line-height:1.04;
+    margin:18px 0 22px;
+  }
+  .hero h1 .grad{
+    background:linear-gradient(100deg, var(--accent-light), var(--accent) 60%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .hero p{
+    font-size:17px;
+    color:var(--text-dim);
+    max-width:52ch;
+    margin-bottom:32px;
+  }
+  .hero-cta{ display:flex; gap:12px; flex-wrap:wrap; }
+  .btn{
+    padding:13px 24px;
+    border-radius:9px;
+    font-weight:700;
+    font-size:14.5px;
+    cursor:pointer;
+    border:1px solid transparent;
+    transition:all .2s ease;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-primary{
+    background:var(--accent);
+    color:#fff;
+    box-shadow:0 0 0 0 rgba(145,70,255,0.5);
+  }
+  .btn-primary:hover{ background:var(--accent-light); box-shadow:0 6px 24px rgba(145,70,255,0.45); transform:translateY(-1px); }
+  .btn-ghost{
+    background:transparent;
+    border-color:var(--line);
+    color:var(--text);
+  }
+  .btn-ghost:hover{ border-color:var(--accent-light); color:var(--accent-light); }
+
+  /* stat strip */
+  .stat-strip{ display:flex; gap:28px; margin-top:40px; flex-wrap:wrap; }
+  .stat{ }
+  .stat .num{ font-family:'JetBrains Mono',monospace; font-size:26px; font-weight:700; color:var(--text); }
+  .stat .lbl{ font-size:12.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.06em; margin-top:2px;}
+
+  /* hero visual: signal panel */
+  .signal-panel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px;
+    position:relative;
+    overflow:hidden;
+  }
+  .signal-panel::before{
+    content:"";
+    position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(145,70,255,0.08), transparent 40%);
+    pointer-events:none;
+  }
+  .signal-head{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:16px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--text-faint);
+  }
+  .signal-head .live-badge{
+    display:flex; align-items:center; gap:6px;
+    color:var(--live);
+    font-weight:600;
+  }
+  .live-pulse{
+    width:7px; height:7px; border-radius:50%;
+    background:var(--live);
+    box-shadow:0 0 0 0 rgba(46,213,115,0.6);
+    animation:pulse 1.8s infinite;
+  }
+  @keyframes pulse{
+    0%{ box-shadow:0 0 0 0 rgba(46,213,115,0.55); }
+    70%{ box-shadow:0 0 0 8px rgba(46,213,115,0); }
+    100%{ box-shadow:0 0 0 0 rgba(46,213,115,0); }
+  }
+  .signal-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:11px 4px;
+    border-bottom:1px solid var(--line);
+    font-size:13.5px;
+  }
+  .signal-row:last-child{ border-bottom:none; }
+  .signal-row .who{ display:flex; align-items:center; gap:10px; font-weight:600; }
+  .avatar-dot{
+    width:26px; height:26px; border-radius:7px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; font-weight:700; color:#fff;
+    background:linear-gradient(135deg,var(--accent),var(--accent-light));
+  }
+  .status-chip{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px; font-weight:600;
+    padding:3px 8px; border-radius:20px;
+    text-transform:uppercase; letter-spacing:0.04em;
+  }
+  .status-chip.live{ color:var(--live); background:rgba(46,213,115,0.12); }
+  .status-chip.standby{ color:var(--standby); background:rgba(255,184,77,0.12); }
+
+  /* ---------- SECTION shared ---------- */
+  section{ padding:100px 0; position:relative; }
+  .section-head{ text-align:center; max-width:640px; margin:0 auto 56px; }
+  .section-head h2{ font-size:clamp(28px,4vw,40px); margin:14px 0 12px; }
+  .section-head p{ color:var(--text-dim); font-size:15.5px; }
+
+  /* ---------- STAMMBAUM ---------- */
+  #stammbaum{ background:var(--bg-alt); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+
+  .tree{ display:flex; flex-direction:column; align-items:center; }
+
+  .node-root{
+    background:linear-gradient(135deg, rgba(145,70,255,0.16), rgba(169,112,255,0.06));
+    border:1px solid rgba(169,112,255,0.4);
+    border-radius:16px;
+    padding:22px 34px;
+    text-align:center;
+    min-width:220px;
+    position:relative;
+    box-shadow:0 0 40px rgba(145,70,255,0.18);
+  }
+  .node-root .role-tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; color:var(--accent-light);
+    text-transform:uppercase; letter-spacing:0.08em; margin-bottom:6px; display:block;
+  }
+  .node-root h3{ font-size:24px; }
+  .node-root .desc{ font-size:12.5px; color:var(--text-dim); margin-top:6px; }
+
+  .connector{
+    width:2px;
+    height:36px;
+    background:linear-gradient(180deg, var(--accent-light), var(--line));
+  }
+
+  .branch-line{
+    position:relative;
+    width:100%;
+    max-width:920px;
+    height:36px;
+  }
+  .branch-line svg{ width:100%; height:100%; display:block; overflow:visible; }
+  .branch-line path{
+    stroke:var(--line);
+    stroke-width:2;
+    fill:none;
+  }
+
+  .agent-row{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+    width:100%;
+    max-width:1000px;
+  }
+
+  .agent-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px 20px;
+    transition:all .25s ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .agent-card::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg, var(--accent), var(--accent-light));
+    transform:scaleX(0);
+    transform-origin:left;
+    transition:transform .3s ease;
+  }
+  .agent-card:hover{
+    background:var(--card-hover);
+    border-color:rgba(169,112,255,0.4);
+    transform:translateY(-4px);
+  }
+  .agent-card:hover::before{ transform:scaleX(1); }
+
+  .agent-card-top{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; }
+  .agent-avatar{
+    width:40px; height:40px; border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-light));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700; color:#fff; font-size:15px;
+  }
+  .agent-card h4{ font-size:18px; margin:2px 0 3px; }
+  .agent-role{ font-size:12.5px; color:var(--text-faint); font-weight:500; }
+  .agent-task{ font-size:13px; color:var(--text-dim); margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+
+  /* ---------- expandable cards (agents + projects) ---------- */
+  .agent-card, .project-card{ cursor:pointer; }
+  .agent-card:focus-visible, .project-card:focus-visible{ outline:2px solid var(--accent-light); outline-offset:3px; }
+
+  .expand-toggle{
+    display:flex; align-items:center; gap:6px;
+    margin-top:12px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; font-weight:600;
+    color:var(--accent-light);
+    text-transform:uppercase; letter-spacing:0.05em;
+  }
+  .chevron{
+    width:9px; height:9px;
+    border-right:1.5px solid var(--accent-light);
+    border-bottom:1.5px solid var(--accent-light);
+    transform:rotate(45deg);
+    transition:transform .25s ease;
+    flex-shrink:0;
+  }
+  .agent-card.open .chevron, .project-card.open .chevron{ transform:rotate(-135deg); }
+
+  .card-detail{
+    max-height:0;
+    opacity:0;
+    overflow:hidden;
+    transition:max-height .35s ease, opacity .3s ease, margin-top .35s ease;
+  }
+  .agent-card.open .card-detail, .project-card.open .card-detail{
+    max-height:340px;
+    opacity:1;
+    margin-top:12px;
+  }
+  .card-detail-inner{
+    padding-top:12px;
+    border-top:1px solid var(--line);
+    font-size:12.5px;
+    color:var(--text-dim);
+  }
+  .card-detail-inner ul{ list-style:none; display:flex; flex-direction:column; gap:7px; }
+  .card-detail-inner li{ padding-left:14px; position:relative; }
+  .card-detail-inner li::before{
+    content:"›";
+    position:absolute; left:0; top:0;
+    color:var(--accent-light);
+    font-weight:700;
+  }
+  .flag-check{
+    display:inline-block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px; font-weight:700;
+    color:var(--standby);
+    background:rgba(255,184,77,0.12);
+    padding:2px 6px; border-radius:5px;
+    margin-left:6px;
+    text-transform:uppercase;
+  }
+
+  /* ---------- PROJEKTE ---------- */
+  .project-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:20px;
+  }
+  .project-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px;
+    transition:all .25s ease;
+  }
+  .project-card:hover{
+    border-color:rgba(169,112,255,0.45);
+    background:var(--card-hover);
+    box-shadow:0 12px 32px rgba(0,0,0,0.35);
+  }
+  .project-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:12px;}
+  .project-card h3{ font-size:19px; }
+  .project-status{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px; font-weight:700;
+    padding:4px 10px; border-radius:20px;
+    text-transform:uppercase; letter-spacing:0.05em;
+    white-space:nowrap;
+  }
+  .project-status.live{ color:var(--live); background:rgba(46,213,115,0.12); }
+  .project-status.build{ color:var(--standby); background:rgba(255,184,77,0.12); }
+
+  .project-card p{ font-size:14px; color:var(--text-dim); margin-bottom:18px; }
+
+  .project-meta{ display:flex; justify-content:space-between; align-items:flex-end; gap:10px; flex-wrap:wrap; }
+  .tags{ display:flex; flex-wrap:wrap; gap:7px; }
+  .tag{
+    font-size:11.5px; font-weight:600;
+    padding:5px 10px;
+    border-radius:6px;
+    background:rgba(145,70,255,0.12);
+    color:var(--accent-light);
+    font-family:'JetBrains Mono',monospace;
+  }
+  .assigned{ display:flex; gap:6px; align-items:center; }
+  .assigned .mini-avatar{
+    width:24px; height:24px; border-radius:6px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-light));
+    display:flex; align-items:center; justify-content:center;
+    font-size:10px; font-weight:700; color:#fff;
+    font-family:'JetBrains Mono',monospace;
+    border:2px solid var(--card);
+    margin-left:-8px;
+  }
+  .assigned .mini-avatar:first-child{ margin-left:0; }
+
+  /* ---------- ABOUT ---------- */
+  #ueber .about-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+  }
+  .about-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:24px;
+  }
+  .about-card .num{
+    font-family:'JetBrains Mono',monospace;
+    color:var(--accent-light);
+    font-size:13px; font-weight:700; margin-bottom:10px; display:block;
+  }
+  .about-card h4{ font-size:16.5px; margin-bottom:8px; }
+  .about-card p{ font-size:13.5px; color:var(--text-dim); }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    border-top:1px solid var(--line);
+    padding:36px 0;
+    background:var(--bg-alt);
+  }
+  .footer-inner{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
+  }
+  .footer-brand{ display:flex; align-items:center; gap:10px; color:var(--text-faint); font-size:13px; }
+  .footer-glow{
+    width:8px; height:8px; border-radius:50%;
+    background:var(--accent-light);
+    box-shadow:0 0 10px var(--accent-light);
+  }
+  .footer-links{ display:flex; gap:20px; font-size:13px; color:var(--text-faint); }
+  .footer-links a:hover{ color:var(--accent-light); }
+
+  /* ---------- reveal animation ---------- */
+  .reveal{ opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 920px){
+    .hero-grid{ grid-template-columns:1fr; }
+    .agent-row, .project-grid, #ueber .about-grid{ grid-template-columns:repeat(2,1fr); }
+    .branch-line{ display:none; }
+  }
+  @media (max-width: 680px){
+    nav.links{
+      position:fixed; top:64px; left:0; right:0;
+      background:rgba(14,14,16,0.98);
+      flex-direction:column; align-items:stretch;
+      padding:10px 20px 20px;
+      border-bottom:1px solid var(--line);
+      display:none;
+    }
+    nav.links.open{ display:flex; }
+    nav.links a{ padding:12px 14px; }
+    .burger{ display:flex; }
+    .hero{ padding:130px 0 64px; }
+    .agent-row, .project-grid, #ueber .about-grid{ grid-template-columns:1fr; }
+    .stat-strip{ gap:22px; }
+    section{ padding:72px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <div class="brand-mark">C</div>
+      Claude Project Network
+    </div>
+    <nav class="links" id="navLinks">
+      <a href="#stammbaum">Agenten-Stammbaum</a>
+      <a href="#projekte">Projekte</a>
+      <a href="#ueber">Über das System</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Menü öffnen">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow"><span class="dot"></span>Multi-Agenten-Infrastruktur</span>
+        <h1>Ein Orchestrator.<br>Vier Spezialisten.<br><span class="grad">Ein Stream-System.</span></h1>
+        <p>Claude Project Network bündelt die KI-Agenten-Hierarchie hinter dem Streaming-Setup — von Automatisierung über Content-Regie bis Bildgenerierung — in einer einzigen, lebendigen Übersicht.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#stammbaum">Stammbaum ansehen</a>
+          <a class="btn btn-ghost" href="#projekte">Projekte durchsuchen</a>
+        </div>
+        <div class="stat-strip">
+          <div class="stat"><div class="num">5</div><div class="lbl">Agenten</div></div>
+          <div class="stat"><div class="num">4</div><div class="lbl">Projekte</div></div>
+          <div class="stat"><div class="num">8</div><div class="lbl">Verknüpfte Tools</div></div>
+        </div>
+      </div>
+
+      <div class="signal-panel reveal">
+        <div class="signal-head">
+          <span>agent_status.log</span>
+          <span class="live-badge"><span class="live-pulse"></span>SYSTEM ONLINE</span>
+        </div>
+        <div class="signal-row">
+          <div class="who"><div class="avatar-dot">C</div>Claude</div>
+          <span class="status-chip live">Aktiv</span>
+        </div>
+        <div class="signal-row">
+          <div class="who"><div class="avatar-dot">H</div>Howard</div>
+          <span class="status-chip live">Aktiv</span>
+        </div>
+        <div class="signal-row">
+          <div class="who"><div class="avatar-dot">F</div>Fritzi</div>
+          <span class="status-chip live">Aktiv</span>
+        </div>
+        <div class="signal-row">
+          <div class="who"><div class="avatar-dot">P</div>Peter</div>
+          <span class="status-chip standby">Standby</span>
+        </div>
+        <div class="signal-row">
+          <div class="who"><div class="avatar-dot">G</div>Günni</div>
+          <span class="status-chip live">Aktiv</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAMMBAUM -->
+  <section id="stammbaum">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><span class="dot"></span>Hierarchie</span>
+        <h2>Agenten-Stammbaum</h2>
+        <p>Claude koordiniert vier spezialisierte Sub-Agenten, jeder mit klar abgegrenzter Rolle im Streaming-Workflow.</p>
+      </div>
+
+      <div class="tree">
+        <div class="node-root reveal">
+          <span class="role-tag">Chief Orchestrator</span>
+          <h3>Claude</h3>
+          <div class="desc">Direkter Ansprechpartner &amp; zentrale Koordination</div>
+        </div>
+
+        <div class="connector"></div>
+
+        <div class="branch-line">
+          <svg viewBox="0 0 920 36" preserveAspectRatio="none">
+            <path d="M 115 0 V 12 H 805 V 0" />
+            <path d="M 345 12 V 36" />
+            <path d="M 575 12 V 36" />
+            <path d="M 115 12 V 36" />
+            <path d="M 805 12 V 36" />
+          </svg>
+        </div>
+
+        <div class="agent-row">
+          <div class="agent-card reveal" tabindex="0" role="button" aria-expanded="false">
+            <div class="agent-card-top">
+              <div>
+                <div class="agent-avatar">H</div>
+                <h4>Howard</h4>
+                <div class="agent-role">Programmierer &amp; Tech Spec</div>
+              </div>
+              <span class="status-chip live">Aktiv</span>
+            </div>
+            <div class="agent-task">Entwickelt und pflegt den sicheren Python-Executor zum Starten der Streaming-Programme via lokalem HTTP-Server.</div>
+            <div class="expand-toggle"><span class="chevron"></span>Details</div>
+            <div class="card-detail">
+              <div class="card-detail-inner">
+                <ul>
+                  <li>Executor läuft auf Windows, lokaler HTTP-Server auf Port 5151, keine Adminrechte nötig.</li>
+                  <li>Startet 8 Programme per Whitelist-Subprocess mit <code>shell=False</code>.</li>
+                  <li>OBS-Start über den HTTP-Endpoint bereits bestätigt funktionsfähig.</li>
+                  <li>3 Programmpfade noch offen<span class="flag-check">Bitte prüfen</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="agent-card reveal" tabindex="0" role="button" aria-expanded="false">
+            <div class="agent-card-top">
+              <div>
+                <div class="agent-avatar">F</div>
+                <h4>Fritzi</h4>
+                <div class="agent-role">Regie &amp; Content Coordinator</div>
+              </div>
+              <span class="status-chip live">Aktiv</span>
+            </div>
+            <div class="agent-task">Steuert Streamer.bot-Aktionen und Event-Logik — von Fetch-URL-Requests bis zur Ablaufkoordination im Stream.</div>
+            <div class="expand-toggle"><span class="chevron"></span>Details</div>
+            <div class="card-detail">
+              <div class="card-detail-inner">
+                <ul>
+                  <li>Setup-Anleitung für die Streamer.bot Fetch-URL-Sub-Action steht bereit.</li>
+                  <li>Pfad: Core → HTTP → Fetch URL, Methode GET.</li>
+                  <li>Bindet Chat- und Stream-Events an den Python-Executor an.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="agent-card reveal" tabindex="0" role="button" aria-expanded="false">
+            <div class="agent-card-top">
+              <div>
+                <div class="agent-avatar">P</div>
+                <h4>Peter</h4>
+                <div class="agent-role">Executive Agent — Bildgenerierung</div>
+              </div>
+              <span class="status-chip standby">Standby</span>
+            </div>
+            <div class="agent-task">Übersetzt visuelle Beschreibungen, erkennt Generate-/Edit-Absichten und erstellt strukturierte Prompts für FLUX, Midjourney oder DALL-E.</div>
+            <div class="expand-toggle"><span class="chevron"></span>Details</div>
+            <div class="card-detail">
+              <div class="card-detail-inner">
+                <ul>
+                  <li>Systemprompt vollständig definiert und einsatzbereit.</li>
+                  <li>Wählt automatisch das passende Seitenverhältnis (16:9, 9:16, 1:1, 4:5).</li>
+                  <li>Gibt ausschließlich strukturiertes JSON aus.</li>
+                  <li>Wartet noch auf Anbindung an FLUX / Midjourney / DALL-E per API.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="agent-card reveal" tabindex="0" role="button" aria-expanded="false">
+            <div class="agent-card-top">
+              <div>
+                <div class="agent-avatar">G</div>
+                <h4>Günni</h4>
+                <div class="agent-role">Primary Assistant / Co-Pilot</div>
+              </div>
+              <span class="status-chip live">Aktiv</span>
+            </div>
+            <div class="agent-task">Erste Anlaufstelle im System — verteilt Aufgaben an die Fachagenten und hält den Überblick über laufende Prozesse.</div>
+            <div class="expand-toggle"><span class="chevron"></span>Details</div>
+            <div class="card-detail">
+              <div class="card-detail-inner">
+                <ul>
+                  <li>Bündelt Howard, Fritzi und Peter innerhalb eines einzigen Claude-Kontexts.</li>
+                  <li>Organisatorische Ebene, keine getrennten Systeme.</li>
+                  <li>Primäre Schnittstelle für alle Anfragen im Stream-Setup.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJEKTE -->
+  <section id="projekte">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><span class="dot"></span>Aktive Arbeit</span>
+        <h2>Projekte</h2>
+        <p>Die laufenden Bausteine des Streaming-Frameworks, mitsamt Status, Technologie und zuständigem Agenten.</p>
+      </div>
+
+      <div class="project-grid">
+        <div class="project-card reveal" tabindex="0" role="button" aria-expanded="false">
+          <div class="project-top">
+            <h3>Streaming-Programm-Executor</h3>
+            <span class="project-status live">Live</span>
+          </div>
+          <p>Sicherer Python-Executor mit lokalem HTTP-Server (Port 5151), der acht Streaming-Programme per Whitelist-Subprocess ohne Adminrechte startet.</p>
+          <div class="project-meta">
+            <div class="tags">
+              <span class="tag">Python</span>
+              <span class="tag">Automation</span>
+              <span class="tag">Windows</span>
+            </div>
+            <div class="assigned">
+              <div class="mini-avatar">H</div>
+            </div>
+          </div>
+          <div class="expand-toggle"><span class="chevron"></span>Details</div>
+          <div class="card-detail">
+            <div class="card-detail-inner">
+              <ul>
+                <li>Abgedeckte Programme: OBS Studio, Spotify, Discord, Streamer.bot, LurkBait Twitch Fishing, inStreamly, Streamlabs Chatbot, Overwolf.</li>
+                <li>DerEmKay hat bestätigt: Executor läuft, OBS startet zuverlässig über den Endpoint.</li>
+                <li>Offen: Pfade für Streamer.bot, LurkBait und inStreamly manuell verifizieren<span class="flag-check">Bitte prüfen</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="project-card reveal" tabindex="0" role="button" aria-expanded="false">
+          <div class="project-top">
+            <h3>Streamer.bot Event-Integration</h3>
+            <span class="project-status live">Live</span>
+          </div>
+          <p>Konfiguration der Fetch-URL / HTTP-Request Sub-Action in Streamer.bot, um Chat- und Stream-Events an das Agentensystem anzubinden.</p>
+          <div class="project-meta">
+            <div class="tags">
+              <span class="tag">Streamer.bot</span>
+              <span class="tag">Twitch</span>
+              <span class="tag">Events</span>
+            </div>
+            <div class="assigned">
+              <div class="mini-avatar">F</div>
+            </div>
+          </div>
+          <div class="expand-toggle"><span class="chevron"></span>Details</div>
+          <div class="card-detail">
+            <div class="card-detail-inner">
+              <ul>
+                <li>Konfigurationspfad: Core → HTTP → Fetch URL.</li>
+                <li>HTTP-Methode: GET, ruft den Executor auf Port 5151 auf.</li>
+                <li>Bildet die Brücke zwischen Twitch-Events und dem lokalen Executor.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="project-card reveal" tabindex="0" role="button" aria-expanded="false">
+          <div class="project-top">
+            <h3>Peter — Bildgenerierungs-Pipeline</h3>
+            <span class="project-status build">In Aufbau</span>
+          </div>
+          <p>Systemprompt für Generate/Edit-Erkennung, Stil-Enhancement und Seitenverhältnis-Auswahl, mit Anbindung an FLUX, Midjourney oder DALL-E per API.</p>
+          <div class="project-meta">
+            <div class="tags">
+              <span class="tag">FLUX</span>
+              <span class="tag">Midjourney</span>
+              <span class="tag">API</span>
+            </div>
+            <div class="assigned">
+              <div class="mini-avatar">P</div>
+            </div>
+          </div>
+          <div class="expand-toggle"><span class="chevron"></span>Details</div>
+          <div class="card-detail">
+            <div class="card-detail-inner">
+              <ul>
+                <li>Systemprompt deckt Übersetzung, Aktionserkennung, Stil-Enhancement und Aspect-Ratio-Wahl ab.</li>
+                <li>Nächster Schritt: Integration mit FLUX, Midjourney oder DALL-E — per direktem Chat oder API-Call.</li>
+                <li>Geplant als Preprocessing-Schritt, ausgelöst über Streamer.bot.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="project-card reveal" tabindex="0" role="button" aria-expanded="false">
+          <div class="project-top">
+            <h3>Multi-Agenten-Orchestrierung</h3>
+            <span class="project-status live">Live</span>
+          </div>
+          <p>Die übergeordnete UX-Schicht, in der Claude als Günni die Rollen von Howard, Fritzi und Peter innerhalb eines einzigen Kontexts koordiniert.</p>
+          <div class="project-meta">
+            <div class="tags">
+              <span class="tag">Architektur</span>
+              <span class="tag">Orchestration</span>
+            </div>
+            <div class="assigned">
+              <div class="mini-avatar">C</div>
+              <div class="mini-avatar">G</div>
+            </div>
+          </div>
+          <div class="expand-toggle"><span class="chevron"></span>Details</div>
+          <div class="card-detail">
+            <div class="card-detail-inner">
+              <ul>
+                <li>Kein echtes Multi-System — alle Rollen laufen in einem einzigen Claude-Kontext.</li>
+                <li>Günni bündelt die Schnittstelle nach außen.</li>
+                <li>Peter unterliegt denselben Inhaltsgrenzen wie jede andere Rolle.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÜBER DAS SYSTEM -->
+  <section id="ueber">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><span class="dot"></span>Hintergrund</span>
+        <h2>Über das System</h2>
+        <p>Die Multi-Agenten-Struktur ist eine organisatorische Ebene innerhalb eines einzelnen Claude-Kontexts — keine getrennten Systeme, sondern klar abgegrenzte Rollen.</p>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-card reveal">
+          <span class="num">01</span>
+          <h4>Ein Kontext, vier Rollen</h4>
+          <p>Howard, Fritzi und Peter sind spezialisierte Perspektiven, die Claude innerhalb eines Gesprächs einnimmt — mit Günni als primärer Schnittstelle.</p>
+        </div>
+        <div class="about-card reveal">
+          <span class="num">02</span>
+          <h4>Sichere Automatisierung</h4>
+          <p>Alle ausführenden Komponenten laufen mit minimalen Rechten, whitelisted Subprozessen und lokal begrenztem Netzwerkzugriff.</p>
+        </div>
+        <div class="about-card reveal">
+          <span class="num">03</span>
+          <h4>Klare Grenzen</h4>
+          <p>Auch als Bildagent hält sich Peter an dieselben Inhaltsrichtlinien wie jede andere Rolle im System — ohne Ausnahmen.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="footer-glow"></span>
+      Claude Project Network — Powered by ein bisschen Twitch-Purple und viel Koordination.
+    </div>
+    <div class="footer-links">
+      <a href="#stammbaum">Stammbaum</a>
+      <a href="#projekte">Projekte</a>
+      <a href="#ueber">Über das System</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Mobile menu toggle
+  const burger = document.getElementById('burger');
+  const navLinks = document.getElementById('navLinks');
+  burger.addEventListener('click', () => navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+  // Active nav link on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navAnchors = document.querySelectorAll('nav.links a');
+  const setActive = () => {
+    let current = '';
+    sections.forEach(sec => {
+      const rect = sec.getBoundingClientRect();
+      if (rect.top <= 120 && rect.bottom >= 120) current = sec.id;
+    });
+    navAnchors.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  };
+  window.addEventListener('scroll', setActive);
+  setActive();
+
+  // Reveal on scroll
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting){
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // Expand/collapse for agent + project cards
+  const expandableCards = document.querySelectorAll('.agent-card, .project-card');
+  const toggleCard = (card) => {
+    const isOpen = card.classList.toggle('open');
+    card.setAttribute('aria-expanded', isOpen);
+  };
+  expandableCards.forEach(card => {
+    card.addEventListener('click', () => toggleCard(card));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        toggleCard(card);
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
