@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DerEmKay — Mini Map (IRL Pro)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  :root{
+    --accent: #9146FF;
+    --accent-soft: #B37CFF;
+    --card: #1F1F23;
+    --live: #FF3B5C;
+
+    /* ============================================================
+       EINSTELLUNGEN
+       ============================================================ */
+    --map-radius: 28px;                         /* Eckenrundung */
+    --map-border-color: rgba(145,70,255,0.5);   /* Randfarbe */
+    --map-inset: 4px;                           /* Abstand zum Rand des Widgets */
+    --zoom-level: 15;                           /* Zoomstufe der Karte (h\u00f6her = n\u00e4her ran) */
+  }
+
+  html, body{
+    margin:0; padding:0;
+    width:100%; height:100%;
+    background: transparent;
+    overflow:hidden;
+  }
+
+  #card{
+    position:absolute;
+    inset: var(--map-inset);
+    border-radius: var(--map-radius);
+    overflow:hidden;
+    border: 2px solid var(--map-border-color);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    background: var(--card);
+  }
+
+  #map{ width:100%; height:100%; }
+
+  .live-badge{
+    position:absolute; top:12px; left:12px;
+    z-index:1000;
+    display:flex; align-items:center; gap:7px;
+    padding:6px 12px;
+    background: rgba(31,31,35,0.85);
+    border:1px solid rgba(255,59,92,0.5);
+    border-radius: 999px;
+    font-family: monospace;
+    font-size:12px; font-weight:600;
+    color:#FF7A93;
+    pointer-events:none;
+  }
+  .live-badge .dot{
+    width:7px; height:7px; border-radius:50%;
+    background: var(--live);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ opacity:1; transform:scale(1); }
+    50%{ opacity:0.35; transform:scale(0.8); }
+  }
+
+  .zone-overlay{
+    position:absolute; inset:0; z-index:1500;
+    display:none;
+    align-items:center; justify-content:center;
+    background: rgba(14,14,16,0.92);
+    color:#EFEFF1;
+    font-family: sans-serif;
+    font-size:16px; font-weight:600;
+    text-align:center; padding:20px; box-sizing:border-box;
+  }
+
+  .status{
+    position:absolute; bottom:10px; left:12px; right:12px;
+    z-index:1000;
+    font-family: monospace; font-size:11px;
+    color: rgba(239,239,241,0.65);
+    pointer-events:none;
+  }
+
+  .pulse-marker{
+    width:18px; height:18px; border-radius:50%;
+    background: var(--accent);
+    border:3px solid #fff;
+    box-shadow: 0 0 0 6px rgba(145,70,255,0.35);
+  }
+</style>
+</head>
+<body>
+
+  <div id="card">
+    <div id="map"></div>
+    <div class="live-badge"><span class="dot"></span>STANDORT</div>
+    <div class="status" id="statusLine">Suche GPS-Signal…</div>
+    <div class="zone-overlay" id="zoneOverlay"></div>
+  </div>
+
+<script>
+  /* ============================================================
+     PRIVATZONEN
+     Trage hier Orte ein, an denen NIE deine exakte Position
+     gezeigt werden soll (z. B. dein Zuhause). Innerhalb des
+     angegebenen Radius (in Metern) wird die Karte durch einen
+     Text ersetzt, statt deinen genauen Standort zu zeigen.
+
+     Koordinaten findest du z. B. über Google Maps: Ort suchen,
+     Rechtsklick auf die Position -> die Zahl oben kopieren
+     (Breitengrad, Längengrad).
+     ============================================================ */
+  const PRIVACY_ZONES = [
+    // { name: "Zuhause", lat: 53.520, lng: 12.678, radius: 400 },
+  ];
+  /* ============================================================ */
+
+  const map = L.map('map', {
+    zoomControl: false,
+    attributionControl: false,
+  }).setView([51.1657, 10.4515], getComputedZoom()); // Start: Mitte Deutschland, bis GPS da ist
+
+  function getComputedZoom(){
+    const val = getComputedStyle(document.documentElement).getPropertyValue('--zoom-level');
+    return parseInt(val) || 15;
+  }
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    subdomains: 'abcd',
+    maxZoom: 19,
+  }).addTo(map);
+
+  const markerIcon = L.divIcon({
+    className: '',
+    html: '<div class="pulse-marker"></div>',
+    iconSize: [18, 18],
+  });
+  let marker = null;
+  let hasCentered = false;
+
+  function haversine(lat1, lon1, lat2, lon2){
+    const R = 6371000;
+    const toRad = d => d * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  }
+
+  function inPrivacyZone(lat, lng){
+    return PRIVACY_ZONES.find(z => haversine(lat, lng, z.lat, z.lng) <= z.radius);
+  }
+
+  const zoneOverlay = document.getElementById('zoneOverlay');
+  const statusLine = document.getElementById('statusLine');
+
+  function updatePosition(pos){
+    const { latitude, longitude, accuracy } = pos.coords;
+    const zone = inPrivacyZone(latitude, longitude);
+
+    if (zone){
+      zoneOverlay.style.display = 'flex';
+      zoneOverlay.textContent = zone.name || 'Privatzone';
+      statusLine.textContent = 'Standort ausgeblendet (Privatzone)';
+      return;
+    }
+    zoneOverlay.style.display = 'none';
+
+    if (!marker){
+      marker = L.marker([latitude, longitude], { icon: markerIcon }).addTo(map);
+    } else {
+      marker.setLatLng([latitude, longitude]);
+    }
+
+    if (!hasCentered){
+      map.setView([latitude, longitude], getComputedZoom());
+      hasCentered = true;
+    } else {
+      map.panTo([latitude, longitude], { animate: true, duration: 0.5 });
+    }
+
+    statusLine.textContent = `Genauigkeit: ±${Math.round(accuracy)} m`;
+  }
+
+  function handleError(err){
+    statusLine.textContent = 'Kein GPS-Zugriff — Berechtigung in IRL Pro prüfen';
+  }
+
+  if ('geolocation' in navigator){
+    navigator.geolocation.watchPosition(updatePosition, handleError, {
+      enableHighAccuracy: true,
+      maximumAge: 2000,
+      timeout: 15000,
+    });
+  } else {
+    statusLine.textContent = 'Geolocation wird nicht unterstützt';
+  }
+</script>
+
+</body>
+</html>
